@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.json.JsonMapper;
+import ynu.blog.config.properties.BlogProperties;
 import ynu.blog.constant.RedisKeyConstants;
 import ynu.blog.constant.SiteSettingConstants;
 import ynu.blog.dao.SiteSettingDao;
@@ -35,6 +36,8 @@ public class SiteSettingServiceImpl implements SiteSettingService {
 	RedisService redisService;
 	@Autowired
 	JsonMapper jsonMapper;
+	@Autowired
+	BlogProperties blogProperties;
 
 	private static final Pattern PATTERN = Pattern.compile("\"(.*?)\"");
 
@@ -70,7 +73,7 @@ public class SiteSettingServiceImpl implements SiteSettingService {
 	public Map<String, Object> getSiteInfo() {
 		String redisKey = RedisKeyConstants.SITE_INFO_MAP;
 		Map<String, Object> siteInfoMapFromRedis = redisService.getMapByValue(redisKey, Object.class);
-		if (siteInfoMapFromRedis != null) {
+		if (siteInfoMapFromRedis != null && hasBlogName(siteInfoMapFromRedis)) {
 			return siteInfoMapFromRedis;
 		}
 		List<SiteSetting> siteSettings = siteSettingMapper.getList();
@@ -137,6 +140,9 @@ public class SiteSettingServiceImpl implements SiteSettingService {
 					break;
 			}
 		}
+		if (!(siteInfo.get("blogName") instanceof String blogName) || blogName.isBlank()) {
+			siteInfo.put("blogName", blogProperties.getName());
+		}
 		introduction.setFavorites(favorites);
 		introduction.setRollText(rollTexts);
 		Map<String, Object> map = new HashMap<>(8);
@@ -145,6 +151,15 @@ public class SiteSettingServiceImpl implements SiteSettingService {
 		map.put("badges", badges);
 		redisService.saveMapToValue(redisKey, map);
 		return map;
+	}
+
+	private boolean hasBlogName(Map<String, Object> siteInfoMap) {
+		Object cachedSiteInfo = siteInfoMap.get("siteInfo");
+		if (!(cachedSiteInfo instanceof Map<?, ?> settings)) {
+			return false;
+		}
+		Object blogName = settings.get("blogName");
+		return blogName instanceof String name && !name.isBlank();
 	}
 
 	@Override

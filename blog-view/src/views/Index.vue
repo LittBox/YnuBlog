@@ -107,7 +107,13 @@
 			getSite() {
 				getSite().then(res => {
 					if (res.code === 200) {
-						this.siteInfo = res.data.siteInfo
+						const siteInfo = res.data.siteInfo || {}
+						this.siteInfo = {
+							blogName: siteInfo.blogName || "Ynu's Blog",
+							webTitleSuffix: siteInfo.webTitleSuffix || '',
+							playlistServer: siteInfo.playlistServer || '',
+							playlistId: siteInfo.playlistId || ''
+						}
 						this.badges = res.data.badges
 						this.newBlogList = res.data.newBlogList
 						this.categoryList = res.data.categoryList

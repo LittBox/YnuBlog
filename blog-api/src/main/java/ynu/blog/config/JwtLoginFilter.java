@@ -1,5 +1,6 @@
 package ynu.blog.config;
 
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AccountExpiredException;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -44,7 +45,7 @@ public class JwtLoginFilter extends AbstractAuthenticationProcessingFilter {
 			JsonMapper jsonMapper) {
 
 		super(PathPatternRequestMatcher.withDefaults()
-				.matcher(defaultFilterProcessesUrl));
+				.matcher(HttpMethod.POST, defaultFilterProcessesUrl));
 
 		setAuthenticationManager(authenticationManager);
 		this.loginLogService = loginLogService;

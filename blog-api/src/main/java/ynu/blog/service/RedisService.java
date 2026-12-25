@@ -22,6 +22,8 @@ public interface RedisService {
 
     void saveKVToHash(String hash, Object key, Object value);
 
+    void saveKVToHashIfAbsent(String hash, Object key, Object value);
+
     void saveMapToHash(String hash, Map<?, ?> map);
 
     Map<String, Object> getMapByHash(String hash);

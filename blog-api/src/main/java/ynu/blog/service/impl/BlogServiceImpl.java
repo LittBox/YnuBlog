@@ -1,5 +1,7 @@
 package ynu.blog.service.impl;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -28,7 +30,6 @@ import ynu.blog.service.RedisService;
 import ynu.blog.service.TagService;
 import ynu.blog.util.markdown.MarkdownUtils;
 import jakarta.annotation.PostConstruct;
-import tools.jackson.databind.json.JsonMapper;
 
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -40,6 +41,8 @@ import java.util.Map;
  */
 @Service
 public class BlogServiceImpl implements BlogService {
+	private static final Logger logger = LoggerFactory.getLogger(BlogServiceImpl.class);
+
 	@Autowired
 	BlogDao blogDao;
 
@@ -48,11 +51,6 @@ public class BlogServiceImpl implements BlogService {
 
 	@Autowired
 	RedisService redisService;
-	private final JsonMapper jsonMapper;
-
-	public BlogServiceImpl(JsonMapper jsonMapper) {
-		this.jsonMapper = jsonMapper;
-	}
 	//随机博客显示5条
 	private static final int randomBlogLimitNum = 5;
 	//最新推荐博客显示3条
@@ -70,12 +68,9 @@ public class BlogServiceImpl implements BlogService {
 	@PostConstruct
 	private void saveBlogViewsToRedis() {
 		String redisKey = RedisKeyConstants.BLOG_VIEWS_MAP;
-		//Redis中没有存储博客浏览量的Hash
-		if (!redisService.hasKey(redisKey)) {
-			//从数据库中读取并存入Redis
-			Map<Long, Integer> blogViewsMap = getBlogViewsMap();
-			redisService.saveMapToHash(redisKey, blogViewsMap);
-		}
+		Map<Long, Integer> blogViewsMap = getBlogViewsMap();
+		blogViewsMap.forEach((blogId, views) ->
+				redisService.saveKVToHashIfAbsent(redisKey, blogId, views));
 	}
 
 	@Override
@@ -167,24 +162,23 @@ public class BlogServiceImpl implements BlogService {
 	private void setBlogViewsFromRedisToPageResult(PageResult<BlogInfo> pageResult) {
 		String redisKey = RedisKeyConstants.BLOG_VIEWS_MAP;
 		List<BlogInfo> blogInfos = pageResult.getList();
-		for (int i = 0; i < blogInfos.size(); i++) {
-			BlogInfo blogInfo = jsonMapper.convertValue(blogInfos.get(i), BlogInfo.class);
+		for (BlogInfo blogInfo : blogInfos) {
 			Long blogId = blogInfo.getId();
-			/**
-			 * 这里如果出现异常，通常是手动修改过 MySQL 而没有通过后台管理，导致 Redis 和 MySQL 不同步
-			 * 从 Redis 中查出了 null，强转 int 时出现 NullPointerException
-			 * 直接抛出异常比带着 bug 继续跑要好得多
-			 *
-			 * 解决步骤：
-			 * 1.结束程序
-			 * 2.删除 Redis DB 中 blogViewsMap 这个 key（或者直接清空对应的整个 DB）
-			 * 3.重新启动程序
-			 *
-			 * 具体请查看: https://github.com/Naccl/NBlog/issues/58
-			 */
-			int view = (int) redisService.getValueByHashKey(redisKey, blogId);
-			blogInfo.setViews(view);
-			blogInfos.set(i, blogInfo);
+			Object cachedViews = redisService.getValueByHashKey(redisKey, blogId);
+			if (cachedViews == null) {
+				Integer databaseViews = blogInfo.getViews();
+				if (databaseViews == null) {
+					logger.warn("Blog {} has no stored view count; initializing it to zero", blogId);
+					databaseViews = 0;
+				}
+				logger.warn("Redis view count for blog {} is missing; restoring it from the database", blogId);
+				redisService.saveKVToHashIfAbsent(redisKey, blogId, databaseViews);
+				cachedViews = redisService.getValueByHashKey(redisKey, blogId);
+			}
+			if (!(cachedViews instanceof Number views)) {
+				throw new IllegalStateException("Invalid Redis view count for blog " + blogId);
+			}
+			blogInfo.setViews(views.intValue());
 		}
 	}
 
@@ -283,7 +277,12 @@ public class BlogServiceImpl implements BlogService {
 		List<BlogView> blogViewList = blogDao.getBlogViewsList();
 		Map<Long, Integer> blogViewsMap = new HashMap<>(128);
 		for (BlogView blogView : blogViewList) {
-			blogViewsMap.put(blogView.getId(), blogView.getViews());
+			Integer views = blogView.getViews();
+			if (views == null) {
+				logger.warn("Blog {} has no stored view count; initializing it to zero", blogView.getId());
+				views = 0;
+			}
+			blogViewsMap.put(blogView.getId(), views);
 		}
 		return blogViewsMap;
 	}

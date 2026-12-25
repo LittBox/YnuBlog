@@ -37,6 +37,11 @@ public class RedisServiceImpl implements RedisService {
     }
 
     @Override
+    public void saveKVToHashIfAbsent(String hash, Object key, Object value) {
+        redis.opsForHash().putIfAbsent(hash, String.valueOf(key), value);
+    }
+
+    @Override
     public void saveMapToHash(String hash, Map<?, ?> map) {
         Map<String, Object> entries = new LinkedHashMap<>();
         map.forEach((k, v) -> entries.put(String.valueOf(k), v));

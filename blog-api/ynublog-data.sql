@@ -3,7 +3,7 @@ SET NAMES utf8mb4;
 START TRANSACTION;
 
 INSERT INTO `about` (`id`, `name_en`, `name_zh`, `value`)
-SELECT 1, 'title', '标题', '关于帅气的 Naccl'
+SELECT 1, 'title', '标题', '关于帅气的 Ynu'
 WHERE NOT EXISTS (SELECT 1 FROM `about` WHERE `id` = 1);
 
 INSERT INTO `about` (`id`, `name_en`, `name_zh`, `value`)
@@ -89,7 +89,7 @@ SELECT 11, 'avatar', '头像', '/img/avatar.jpg', 2
 WHERE NOT EXISTS (SELECT 1 FROM `site_setting` WHERE `id` = 11);
 
 INSERT INTO `site_setting` (`id`, `name_en`, `name_zh`, `value`, `type`)
-SELECT 12, 'name', '昵称', 'Naccl', 2
+SELECT 12, 'name', '昵称', 'Ynu', 2
 WHERE NOT EXISTS (SELECT 1 FROM `site_setting` WHERE `id` = 12);
 
 INSERT INTO `site_setting` (`id`, `name_en`, `name_zh`, `value`, `type`)

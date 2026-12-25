@@ -3,6 +3,7 @@ package ynu.blog.dao;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.data.domain.Page;
@@ -181,6 +182,7 @@ public interface BlogDao extends JpaRepository<Blog, Long> {
 	/**
 	 * 按标题和分类分页查询博客
 	 */
+	@EntityGraph(attributePaths = "category")
 	@Query("""
 			SELECT b FROM Blog b
 			LEFT JOIN b.category c
@@ -202,6 +204,7 @@ public interface BlogDao extends JpaRepository<Blog, Long> {
 	/**
 	 * 根据分类名称分页查询已发布的博客
 	 */
+	@EntityGraph(attributePaths = "category")
 	@Query("""
 			SELECT b FROM Blog b
 			WHERE b.published = true
@@ -214,6 +217,7 @@ public interface BlogDao extends JpaRepository<Blog, Long> {
 	/**
 	 * 根据标签名称分页查询已发布的博客
 	 */
+	@EntityGraph(attributePaths = "category")
 	@Query("""
 			SELECT DISTINCT b FROM Blog b
 			JOIN b.tags t
