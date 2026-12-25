@@ -16,6 +16,14 @@
 
 Spring Boot + Vue「前后端分离 」博客系统
 
+## Idea 参考
+
+参考学习[Naccl](https://github.com/Naccl/NBlog)的博客系统
+
+大一上《编程能力提升》课时，和组员一起开发了一个类似社交媒体的网站，一直想做自己的博客网站，大三了，《中级实训》课期末任务，自选题，遇到了这个项目，实现了一直以来的梦想，充分学习到了，原来可以不通过编辑 ` HTML ` 来进行个人博客的更新。(我在2022年的时候，跟着康文昌老师初学静态网页开发，还没有数据库，前后端分离开发的知识，现在大三了，所学的知识能够支撑我来完成这个不再需要修改`HTML`就能更新墨博客的Blog系统了)
+
+原作者使用较老版本的SpringBoot，原持久化框架选用 `Mybatis`，目前，我对后端业务进行了版本迭代和技术选型的重构，使用了较新的 `SpringBoot 4.2.0` 以及 `JPA` 持久框架
+
 ## 后端
 
 1. 核心框架：[Spring Boot](https://github.com/spring-projects/spring-boot)
@@ -33,11 +41,11 @@ Spring Boot + Vue「前后端分离 」博客系统
 
 核心框架：Vue3.x、Vue Router
 
-### 后台 UI
+1. 后台 UI
 
 [Element Plus UI](https://element-plus.org/en-US/component/descriptions)
 
-### 前台 UI
+2. 前台 UI
 
 [Semantic UI](https://semantic-ui.com/)：主要使用，页面布局样式，个人感觉挺好看的 UI 框架，比较适合前台界面的开发，语义化的 css，前一版博客系统使用过，可惜该框架 Vue 版的开发完成度不高，见 [Semantic UI Vue](https://semantic-ui-vue.github.io/#/)
 
@@ -47,23 +55,8 @@ Spring Boot + Vue「前后端分离 」博客系统
 
 
 
-## 开发环境
-
-1. 创建 MySQL 数据库`ynublog`，并执行`/blog-api/nblog.sql`初始化表数据
-2. 修改配置信息`/blog-api/src/main/resources/application.yml`
-3. 安装 Redis 并启动
-4. 启动后端服务
-5. 分别在`blog-cms`和`blog-view`目录下执行`npm install`安装依赖
-6. 分别在`blog-cms`和`blog-view`目录下执行`npm run serve`启动前后台页面
-
-
-## 隐藏功能
-
-- 在前台访问`/login`路径登录后，可以以博主身份（带有博主标识）回复评论，且不需要填写昵称和邮箱即可提交
-- 在 Markdown 中加入`<meting-js server="netease" type="song" id="歌曲id" theme="#25CCF7"></meting-js>` （注意以正文形式添加，而不是代码片段）可以在文章中添加 [APlayer](https://github.com/DIYgod/APlayer) 音乐播放器，`netease`为网易云音乐，其它配置及具体用法参考 [MetingJS](https://github.com/metowolf/MetingJS)
-- 提供了两种隐藏文字效果：在 Markdown 中使用`@@`包住文字，文字会被渲染成“黑幕”效果，鼠标悬浮在上面时才会显示；使用`%%`包住文字，文字会被“蓝色覆盖层”遮盖，只有鼠标选中状态才会反色显示。例如：`@@隐藏文字@@`，`%%隐藏文字%%`
-
 ## LICENSE
+[MIT](./LICENSE)
 
 ## Thanks
 
