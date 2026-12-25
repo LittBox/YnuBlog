@@ -1,0 +1,123 @@
+# 保留原有开发环境，避免影响依赖 dev 的组件和日志。
+spring:
+  profiles:
+    active: dev
+---
+# 以下配置仅在 dev 环境生效。文件含私密配置，请勿公开。
+
+# 数据源、Redis 和邮件。MySQL 公钥获取仅用于可信本机开发。
+spring:
+  config:
+    activate:
+      on-profile: dev
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/ynublog?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=GMT%2B8&allowPublicKeyRetrieval=true
+    username: root
+    password: MysqL@123456
+  data:
+    redis:
+      host: 127.0.0.1
+      port: 6379
+      database: 0
+      timeout: 10000ms
+      repositories:
+        enabled: false
+  mail:
+    host: smtp.126.com
+    port: '465'
+    username: xiangyu_z@126.com
+    password: HAdk6FN2vFPAesMs
+    properties:
+      mail:
+        smtp:
+          socketFactory:
+            port: '465'
+          ssl:
+            enable: 'true'
+    # ==============================
+    # JPA / Hibernate 配置
+    # ==============================
+  jpa:
+    hibernate:
+      # 自动创建缺失的表并更新表结构
+      ddl-auto: update
+
+    # 控制台显示 SQL 语句
+    show-sql: true
+
+    # 格式化 SQL 语句
+    properties:
+      hibernate:
+        format_sql: true
+
+    # 关闭 Open Session In View
+    open-in-view: false
+
+# 服务端口
+server:
+  port: '8080'
+
+# 博客名称和访问地址
+blog:
+  name: Ynu's Blog
+  api: http://localhost:${server.port}
+  cms: http://localhost:8079
+  view: http://localhost:8081
+
+# 日志
+logging:
+  level:
+    root: info
+    ynu:
+      blog: debug
+  file: blog-api/log/blog-dev
+
+# 令牌
+token:
+  # 过期时间，单位毫秒，默认 3 天 = 3 * 24 * 60 * 60 * 1000 = 259200000
+  expireTime: '259200000'
+  secretKey: u7cnDRRknJemF9203qXFTzUN2SIFHliwo1qqM0tavdI=
+
+# 评论通知
+comment:
+  notify:
+    channel: mail
+  default-open: 'true'
+
+# Telegram 通知
+tg:
+  bot:
+    api: https://api.telegram.org/bot
+    token: 1234567890:qwertyuiopasdfghjklzxcvbnm
+    chat-id: '1234567890'
+    use-proxy: 'false'
+    use-reverse-proxy: 'true'
+    reverse-proxy-url: https://tg-api-open.naccl.workers.dev
+
+# 代理服务
+http:
+  proxy:
+    server:
+      host: 127.0.0.1
+      port: '7890'
+      timeout: '10000'
+
+# 文件上传
+upload:
+  channel: local
+  file:
+    path: /Users/naccl/Desktop/upload/
+    access-path: /image/**
+    resources-locations: file:${upload.file.path}
+  github:
+    token: ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+    username: Naccl
+    repos: test
+    repos-path: /comment/avatar
+  upyun:
+    bucket-name: nblog
+    username: naccl
+    password: xxxxxxxxxxxxxxxxxxxxxxxxxxxx
+    path: /comment/avatar
+    domain: https://cdn.example.com
