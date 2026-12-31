@@ -12,9 +12,9 @@ spring:
       on-profile: dev
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://localhost:3306/ynublog?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=GMT%2B8&allowPublicKeyRetrieval=true
-    username: root
-    password: MysqL@123456
+    url: jdbc:mysql://localhost:3306/your_database?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=GMT%2B8&allowPublicKeyRetrieval=true
+    username: your_username
+    password: your_password
   data:
     redis:
       host: 127.0.0.1
@@ -26,8 +26,8 @@ spring:
   mail:
     host: smtp.126.com
     port: '465'
-    username: xiangyu_z@126.com
-    password: HAdk6FN2vFPAesMs
+    username: your_email@126.com
+    password: your_mail_password
     properties:
       mail:
         smtp:
@@ -60,7 +60,7 @@ server:
 
 # 博客名称和访问地址
 blog:
-  name: Ynu's Blog
+  name: Your Blog
   api: http://localhost:${server.port}
   cms: http://localhost:8079
   view: http://localhost:8081
@@ -77,7 +77,7 @@ logging:
 token:
   # 过期时间，单位毫秒，默认 3 天 = 3 * 24 * 60 * 60 * 1000 = 259200000
   expireTime: '259200000'
-  secretKey: u7cnDRRknJemF9203qXFTzUN2SIFHliwo1qqM0tavdI=
+  secretKey: your_secret_key
 
 # 评论通知
 comment:
@@ -89,11 +89,11 @@ comment:
 tg:
   bot:
     api: https://api.telegram.org/bot
-    token: 1234567890:qwertyuiopasdfghjklzxcvbnm
-    chat-id: '1234567890'
+    token: your_bot_token
+    chat-id: 'your_chat_id'
     use-proxy: 'false'
     use-reverse-proxy: 'true'
-    reverse-proxy-url: https://tg-api-open.naccl.workers.dev
+    reverse-proxy-url: https://your-proxy.example.com
 
 # 代理服务
 http:
@@ -107,17 +107,17 @@ http:
 upload:
   channel: local
   file:
-    path: /Users/naccl/Desktop/upload/
+    path: /Users/your_username/Desktop/upload/
     access-path: /image/**
     resources-locations: file:${upload.file.path}
   github:
     token: ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-    username: Naccl
-    repos: test
+    username: your_github_username
+    repos: your_repository
     repos-path: /comment/avatar
   upyun:
-    bucket-name: nblog
-    username: naccl
+    bucket-name: your_bucket_name
+    username: your_username
     password: xxxxxxxxxxxxxxxxxxxxxxxxxxxx
     path: /comment/avatar
     domain: https://cdn.example.com

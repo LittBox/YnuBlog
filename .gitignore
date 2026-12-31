@@ -35,3 +35,9 @@ build/
 .DS_Store
 /blog-cms-tmp
 package-lock.json
+
+# 忽略本地私密配置文件
+/blog-api/src/main/resources/application.yml
+
+# 保留示例配置文件
+!/blog-api/src/main/resources/application-example.yml
